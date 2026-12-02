@@ -1,0 +1,159 @@
+{% extends 'base.html' %}
+{% block title %}Executive Dashboard | TAQIII MOVERS{% endblock %}
+{% block content %}
+<div class="d-flex flex-wrap justify-content-between align-items-center mb-4 gap-2">
+  <div>
+    <h4 class="fw-bold mb-0" style="color:#101B35;">Executive Fleet & Operations Dashboard</h4>
+    <p class="text-muted small mb-0">Live database metrics across fleet, routes, terminals, and active dispatches</p>
+  </div>
+  <div class="d-flex gap-2">
+    <a href="{% url 'fleet:create' %}" class="btn btn-outline-dark btn-sm"><i class="bi bi-bus-front me-1"></i> Add Bus</a>
+    <a href="{% url 'routes:create' %}" class="btn btn-outline-dark btn-sm"><i class="bi bi-signpost-2 me-1"></i> New Route</a>
+    <a href="{% url 'scheduling:create' %}" class="btn btn-navy btn-sm"><i class="bi bi-calendar-plus me-1"></i> Schedule Trip</a>
+  </div>
+</div>
+
+<!-- 10 Real-Time KPI Cards -->
+<div class="row g-3 mb-4">
+  <div class="col-6 col-md-4 col-xl-2">
+    <div class="kpi-card p-3">
+      <div class="small text-muted fw-semibold">Registered Buses</div>
+      <div class="fs-3 fw-bold" style="color:#101B35;">{{ total_buses }}</div>
+      <span class="badge bg-success-subtle text-success">{{ active_buses }} Active</span>
+    </div>
+  </div>
+  <div class="col-6 col-md-4 col-xl-2">
+    <div class="kpi-card p-3">
+      <div class="small text-muted fw-semibold">Inactive / Maint.</div>
+      <div class="fs-3 fw-bold text-warning">{{ inactive_buses }}</div>
+      <span class="badge bg-warning-subtle text-dark">{{ maintenance_buses }} Maintenance</span>
+    </div>
+  </div>
+  <div class="col-6 col-md-4 col-xl-2">
+    <div class="kpi-card p-3">
+      <div class="small text-muted fw-semibold">Active Routes</div>
+      <div class="fs-3 fw-bold" style="color:#1D3557;">{{ total_routes }}</div>
+      <span class="small text-muted">{{ total_terminals }} Terminals</span>
+    </div>
+  </div>
+  <div class="col-6 col-md-4 col-xl-2">
+    <div class="kpi-card p-3">
+      <div class="small text-muted fw-semibold">Active Drivers</div>
+      <div class="fs-3 fw-bold" style="color:#101B35;">{{ total_drivers }}</div>
+      <span class="small text-success">Verified HTV</span>
+    </div>
+  </div>
+  <div class="col-6 col-md-4 col-xl-2">
+    <div class="kpi-card p-3">
+      <div class="small text-muted fw-semibold">Today's Trips</div>
+      <div class="fs-3 fw-bold" style="color:#D4AF37;">{{ todays_scheduled_trips }}</div>
+      <span class="small text-muted">{{ upcoming_departures_count }} Upcoming</span>
+    </div>
+  </div>
+  <div class="col-6 col-md-4 col-xl-2">
+    <div class="kpi-card p-3">
+      <div class="small text-muted fw-semibold">Completed / Canc.</div>
+      <div class="fs-3 fw-bold text-success">{{ completed_trips }} <span class="fs-6 text-danger">/ {{ cancelled_trips }}</span></div>
+      <span class="small text-muted">All-time records</span>
+    </div>
+  </div>
+</div>
+
+<!-- Charts Row -->
+<div class="row g-4 mb-4">
+  <div class="col-lg-8">
+    <div class="tqm-card p-4 h-100">
+      <h6 class="fw-bold mb-3">Monthly Trip Dispatch Analytics</h6>
+      <canvas id="monthlyTripsChart" height="110"></canvas>
+    </div>
+  </div>
+  <div class="col-lg-4">
+    <div class="tqm-card p-4 h-100">
+      <h6 class="fw-bold mb-3">Fleet Class Distribution</h6>
+      <canvas id="fleetTypeChart" height="200"></canvas>
+    </div>
+  </div>
+</div>
+
+<!-- Upcoming Departures & Activity Feed -->
+<div class="row g-4">
+  <div class="col-lg-8">
+    <div class="tqm-card p-4">
+      <div class="d-flex justify-content-between align-items-center mb-3">
+        <h6 class="fw-bold mb-0">Live Departure & Arrival Timetable</h6>
+        <a href="{% url 'scheduling:list' %}" class="btn btn-sm btn-outline-secondary">Full Schedule</a>
+      </div>
+      <div class="table-responsive">
+        <table class="table table-hover align-middle mb-0 small">
+          <thead>
+            <tr>
+              <th>Trip ID</th><th>Route</th><th>Bus</th><th>Driver</th><th>Departure</th><th>Status</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for t in upcoming_departures %}
+            <tr>
+              <td><a href="{% url 'scheduling:detail' t.pk %}" class="fw-bold text-decoration-none">{{ t.trip_code }}</a></td>
+              <td>{{ t.route.name }}</td>
+              <td>{{ t.bus.fleet_number }} ({{ t.bus.registration_number }})</td>
+              <td>{{ t.driver.full_name }}</td>
+              <td>{{ t.departure_datetime|date:"d M, H:i" }}</td>
+              <td><span class="badge bg-primary">{{ t.get_status_display }}</span></td>
+            </tr>
+            {% empty %}
+            <tr><td colspan="6" class="text-center text-muted py-4">No upcoming departures scheduled.</td></tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+  <div class="col-lg-4">
+    <div class="tqm-card p-4">
+      <h6 class="fw-bold mb-3">Recent System Activity</h6>
+      <ul class="list-group list-group-flush small">
+        {% for log in recent_activities %}
+        <li class="list-group-item px-0">
+          <div class="fw-semibold">{{ log.module }} — {{ log.object_repr }}</div>
+          <div class="text-muted">{{ log.get_action_display }} by {{ log.user|default:"System" }} &bull; {{ log.timestamp|timesince }} ago</div>
+        </li>
+        {% empty %}
+        <li class="list-group-item px-0 text-muted">No audit logs recorded yet.</li>
+        {% endfor %}
+      </ul>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+  new Chart(document.getElementById('monthlyTripsChart'), {
+    type: 'bar',
+    data: {
+      labels: {{ chart_labels|safe }},
+      datasets: [{
+        label: 'Scheduled Trips',
+        data: {{ chart_data|safe }},
+        backgroundColor: '#101B35',
+        borderColor: '#D4AF37',
+        borderWidth: 2,
+        borderRadius: 6
+      }]
+    },
+    options: { responsive: true, plugins: { legend: { display: false } } }
+  });
+
+  new Chart(document.getElementById('fleetTypeChart'), {
+    type: 'doughnut',
+    data: {
+      labels: {{ fleet_labels|safe }},
+      datasets: [{
+        data: {{ fleet_counts|safe }},
+        backgroundColor: ['#101B35', '#D4AF37', '#1D3557', '#475569', '#94A3B8']
+      }]
+    },
+    options: { responsive: true }
+  });
+</script>
+{% endblock %}

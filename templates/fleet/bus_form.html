@@ -1,0 +1,15 @@
+{% extends 'base.html' %}
+{% block title %}Coach Registration Form | TAQIII MOVERS{% endblock %}
+{% block content %}
+<div class="tqm-card p-4 mx-auto" style="max-width: 760px;">
+  <h5 class="fw-bold mb-3">Coach Registration & Seating Configuration</h5>
+  <form method="post" enctype="multipart/form-data">
+    {% csrf_token %}
+    {{ form.as_p }}
+    <div class="d-flex gap-2">
+      <button type="submit" class="btn btn-navy">Save Bus & Generate Seats</button>
+      <a href="{% url 'fleet:list' %}" class="btn btn-outline-secondary">Cancel</a>
+    </div>
+  </form>
+</div>
+{% endblock %}

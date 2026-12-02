@@ -1,0 +1,27 @@
+{% extends 'base.html' %}
+{% block title %}My Profile | TAQIII MOVERS{% endblock %}
+{% block content %}
+<h4 class="fw-bold mb-4">Administrator Profile & Security</h4>
+<div class="row g-4">
+  <div class="col-lg-6">
+    <div class="tqm-card p-4">
+      <h6 class="fw-bold mb-3">Profile Information</h6>
+      <form method="post" enctype="multipart/form-data">
+        {% csrf_token %}
+        {{ profile_form.as_p }}
+        <button type="submit" name="update_profile" class="btn btn-navy">Save Profile</button>
+      </form>
+    </div>
+  </div>
+  <div class="col-lg-6">
+    <div class="tqm-card p-4">
+      <h6 class="fw-bold mb-3">Change Password</h6>
+      <form method="post">
+        {% csrf_token %}
+        {{ password_form.as_p }}
+        <button type="submit" name="change_password" class="btn btn-gold">Update Password</button>
+      </form>
+    </div>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,34 @@
+{% extends 'base.html' %}
+{% block title %}{{ trip.trip_code }} Manifest | TAQIII MOVERS{% endblock %}
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+  <div>
+    <h4 class="fw-bold mb-0">Trip Manifest: {{ trip.trip_code }}</h4>
+    <p class="text-muted small mb-0">{{ trip.route.name }} &bull; {{ trip.bus }} &bull; Driver: {{ trip.driver.full_name }}</p>
+  </div>
+  <div class="d-flex gap-2">
+    <a href="{% url 'scheduling:edit' trip.pk %}" class="btn btn-outline-primary btn-sm">Edit Trip</a>
+    <a href="{% url 'scheduling:list' %}" class="btn btn-outline-secondary btn-sm">Back to Timetable</a>
+  </div>
+</div>
+
+<div class="tqm-card p-4">
+  <h6 class="fw-bold mb-4">Scheduled Stop-by-Stop Timetable</h6>
+  <div class="route-timeline">
+    <div class="timeline-node">
+      <span class="badge bg-success mb-1">DEPARTURE: {{ trip.departure_datetime|date:"d M Y, H:i" }}</span>
+      <h6 class="fw-bold mb-0">{{ trip.starting_terminal }}</h6>
+    </div>
+    {% for ts in trip.trip_stops.all %}
+    <div class="timeline-node">
+      <span class="badge bg-warning text-dark mb-1">ARR: {{ ts.scheduled_arrival|date:"H:i" }} | DEP: {{ ts.scheduled_departure|date:"H:i" }}</span>
+      <h6 class="fw-bold mb-0">{{ ts.terminal }}</h6>
+    </div>
+    {% endfor %}
+    <div class="timeline-node">
+      <span class="badge bg-dark text-warning mb-1">EST. ARRIVAL: {{ trip.estimated_arrival_datetime|date:"d M Y, H:i" }}</span>
+      <h6 class="fw-bold mb-0">{{ trip.destination_terminal }}</h6>
+    </div>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,15 @@
+{% extends 'base.html' %}
+{% block title %}Terminal Form | TAQIII MOVERS{% endblock %}
+{% block content %}
+<div class="tqm-card p-4 mx-auto" style="max-width: 680px;">
+  <h5 class="fw-bold mb-3">Terminal / Hub Details</h5>
+  <form method="post">
+    {% csrf_token %}
+    {{ form.as_p }}
+    <div class="d-flex gap-2">
+      <button type="submit" class="btn btn-navy">Save Terminal</button>
+      <a href="{% url 'terminals:list' %}" class="btn btn-outline-secondary">Cancel</a>
+    </div>
+  </form>
+</div>
+{% endblock %}

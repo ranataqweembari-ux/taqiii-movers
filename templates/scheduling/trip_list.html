@@ -1,0 +1,54 @@
+{% extends 'base.html' %}
+{% block title %}Trips & Timetable | TAQIII MOVERS{% endblock %}
+{% block content %}
+<div class="d-flex flex-wrap justify-content-between align-items-center mb-4 gap-2">
+  <div>
+    <h4 class="fw-bold mb-0">Master Departure & Arrival Timetable</h4>
+    <p class="text-muted small mb-0">Conflict-checked schedules with 30-minute turnaround protection</p>
+  </div>
+  <div class="d-flex gap-2">
+    <a href="?date=today" class="btn btn-outline-dark btn-sm">Today's Departures</a>
+    <a href="{% url 'scheduling:list' %}" class="btn btn-outline-secondary btn-sm">All Trips</a>
+    <a href="{% url 'scheduling:create' %}" class="btn btn-gold btn-sm"><i class="bi bi-plus-circle me-1"></i> Schedule New Trip</a>
+  </div>
+</div>
+
+<div class="tqm-card p-3 table-responsive">
+  <table class="table table-hover align-middle mb-0">
+    <thead>
+      <tr>
+        <th>Trip ID</th><th>Route & Stops</th><th>Bus & Reg #</th><th>Assigned Driver</th><th>Departure</th><th>Est. Arrival</th><th>Status</th><th>Quick Update</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for t in trips %}
+      <tr>
+        <td><a href="{% url 'scheduling:detail' t.pk %}" class="fw-bold text-decoration-none">{{ t.trip_code }}</a></td>
+        <td>
+          <div class="fw-semibold">{{ t.route.name }}</div>
+          <small class="text-muted">{{ t.starting_terminal.city }} &rarr; {{ t.destination_terminal.city }} ({{ t.trip_stops.count }} stops)</small>
+        </td>
+        <td>{{ t.bus.fleet_number }}<br><small class="text-muted">{{ t.bus.registration_number }}</small></td>
+        <td>{{ t.driver.full_name }}</td>
+        <td>{{ t.departure_datetime|date:"d M Y, H:i" }}</td>
+        <td>{{ t.estimated_arrival_datetime|date:"d M Y, H:i" }}</td>
+        <td><span class="badge bg-dark text-warning">{{ t.get_status_display }}</span></td>
+        <td>
+          <form method="post" action="{% url 'scheduling:status' t.pk %}" class="d-flex gap-1">
+            {% csrf_token %}
+            <select name="status" class="form-select form-select-sm" style="width:125px;">
+              {% for val, label in t.STATUS_CHOICES %}
+              <option value="{{ val }}" {% if t.status == val %}selected{% endif %}>{{ label }}</option>
+              {% endfor %}
+            </select>
+            <button class="btn btn-sm btn-navy">Set</button>
+          </form>
+        </td>
+      </tr>
+      {% empty %}
+      <tr><td colspan="8" class="text-center py-4 text-muted">No scheduled trips found.</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endblock %}

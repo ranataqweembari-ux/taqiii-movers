@@ -1,0 +1,31 @@
+{% extends 'base.html' %}
+{% block title %}Routes Management | TAQIII MOVERS{% endblock %}
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+  <h4 class="fw-bold mb-0">Intercity Routes & Corridor Network</h4>
+  <a href="{% url 'routes:create' %}" class="btn btn-navy btn-sm"><i class="bi bi-plus-lg me-1"></i> Create Route</a>
+</div>
+<div class="tqm-card p-3 table-responsive">
+  <table class="table table-hover align-middle mb-0">
+    <thead><tr><th>Route Name</th><th>Origin</th><th>Destination</th><th>Distance</th><th>Duration</th><th>Intermediate Stops</th><th>Actions</th></tr></thead>
+    <tbody>
+      {% for r in routes %}
+      <tr>
+        <td class="fw-bold"><a href="{% url 'routes:detail' r.pk %}" class="text-decoration-none">{{ r.name }}</a></td>
+        <td>{{ r.starting_terminal }}</td>
+        <td>{{ r.destination_terminal }}</td>
+        <td>{{ r.total_distance_km }} km</td>
+        <td>{{ r.estimated_duration_minutes }} mins</td>
+        <td><span class="badge bg-dark">{{ r.stops.count }} Stops</span></td>
+        <td>
+          <a href="{% url 'routes:detail' r.pk %}" class="btn btn-sm btn-navy">Timeline & Stops</a>
+          <a href="{% url 'routes:edit' r.pk %}" class="btn btn-sm btn-outline-primary">Edit</a>
+        </td>
+      </tr>
+      {% empty %}
+      <tr><td colspan="7" class="text-center py-4 text-muted">No routes defined yet.</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endblock %}

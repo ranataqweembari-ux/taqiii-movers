@@ -1,0 +1,93 @@
+{% extends 'base.html' %}
+{% block title %}{{ bus.fleet_number }} Profile & Seat Map | TAQIII MOVERS{% endblock %}
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+  <div>
+    <h4 class="fw-bold mb-0">{{ bus.fleet_number }} — {{ bus.registration_number }}</h4>
+    <p class="text-muted small mb-0">{{ bus.company.name }} &bull; {{ bus.manufacturer }} {{ bus.model_name }} ({{ bus.get_bus_type_display }})</p>
+  </div>
+  <div class="d-flex gap-2">
+    <a href="{% url 'fleet:edit' bus.pk %}" class="btn btn-outline-primary btn-sm">Edit Coach</a>
+    <a href="{% url 'fleet:list' %}" class="btn btn-outline-secondary btn-sm">Back to Fleet</a>
+  </div>
+</div>
+
+<div class="row g-4">
+  <!-- Interactive Seat Layout Visualization -->
+  <div class="col-lg-6">
+    <div class="tqm-card p-4">
+      <div class="d-flex justify-content-between align-items-center mb-3">
+        <h6 class="fw-bold mb-0">Interactive Seat Map ({{ bus.seating_capacity }} Seats — {{ bus.seat_layout_config }})</h6>
+        <div class="small">
+          <span class="badge bg-secondary">Available</span>
+          <span class="badge bg-warning text-dark">Reserved</span>
+          <span class="badge bg-dark text-warning">Occupied</span>
+        </div>
+      </div>
+      <p class="small text-muted">Click any seat below to toggle Available / Reserved / Occupied status in real time.</p>
+
+      <div class="{% if bus.seat_layout_config == '2x1' %}seat-grid-2x1{% else %}seat-grid-2x2{% endif %}">
+        {% for seat in seats %}
+          <div class="seat-box seat-{{ seat.default_status }}" onclick="toggleSeat({{ seat.id }}, this)" title="Seat {{ seat.seat_number }} ({{ seat.default_status }})">
+            {{ seat.seat_number }}
+          </div>
+          {% if bus.seat_layout_config == '2x2' and seat.column_label == 'B' %}
+            <div></div>
+          {% elif bus.seat_layout_config == '2x1' and seat.column_label == 'B' %}
+            <div></div>
+          {% endif %}
+        {% endfor %}
+      </div>
+    </div>
+  </div>
+
+  <!-- Coach Specifications & Maintenance Logs -->
+  <div class="col-lg-6">
+    <div class="tqm-card p-4 mb-4">
+      <h6 class="fw-bold mb-3">Coach Specifications & Amenities</h6>
+      <div class="row small g-2">
+        <div class="col-6"><strong>Status:</strong> {{ bus.get_status_display }}</div>
+        <div class="col-6"><strong>Year:</strong> {{ bus.manufacturing_year }}</div>
+        <div class="col-6"><strong>Climate Control:</strong> {% if bus.has_ac %}Dual-Zone AC{% else %}Non-AC{% endif %}</div>
+        <div class="col-6"><strong>On-Board Wi-Fi:</strong> {% if bus.has_wifi %}Available{% else %}No{% endif %}</div>
+        <div class="col-12"><strong>Facilities:</strong> {{ bus.additional_facilities|default:"Standard Executive Seating" }}</div>
+      </div>
+    </div>
+
+    <div class="tqm-card p-4">
+      <h6 class="fw-bold mb-3">Maintenance History & Workshop Log</h6>
+      <form method="post" action="{% url 'fleet:maintenance_add' %}" class="mb-3 border-bottom pb-3">
+        {% csrf_token %}
+        {{ maintenance_form.as_p }}
+        <button type="submit" class="btn btn-gold btn-sm">Log Maintenance Record</button>
+      </form>
+      <ul class="list-group list-group-flush small">
+        {% for m in maintenance_logs %}
+        <li class="list-group-item px-0">
+          <strong>{{ m.service_date }}</strong> — {{ m.workshop_name }} (PKR {{ m.cost }})<br>
+          <span class="text-muted">{{ m.description }}</span>
+        </li>
+        {% empty %}
+        <li class="list-group-item px-0 text-muted">No maintenance records logged.</li>
+        {% endfor %}
+      </ul>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+function toggleSeat(seatId, el) {
+  fetch(`/fleet/seat/${seatId}/toggle/`, {
+    method: 'POST',
+    headers: { 'X-CSRFToken': '{{ csrf_token }}' }
+  })
+  .then(r => r.json())
+  .then(data => {
+    el.className = `seat-box seat-${data.status}`;
+    el.title = `Seat ${data.seat_number} (${data.status})`;
+  });
+}
+</script>
+{% endblock %}

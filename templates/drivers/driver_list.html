@@ -1,0 +1,37 @@
+{% extends 'base.html' %}
+{% block title %}Drivers Roster | TAQIII MOVERS{% endblock %}
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+  <h4 class="fw-bold mb-0">HTV Certified Drivers Roster</h4>
+  <a href="{% url 'drivers:create' %}" class="btn btn-navy btn-sm"><i class="bi bi-person-plus me-1"></i> Register Driver</a>
+</div>
+<div class="tqm-card p-3 table-responsive">
+  <table class="table table-hover align-middle mb-0">
+    <thead><tr><th>Full Name</th><th>CNIC</th><th>HTV License #</th><th>License Expiry</th><th>Experience</th><th>Contact</th><th>Status</th><th>Actions</th></tr></thead>
+    <tbody>
+      {% for d in drivers %}
+      <tr>
+        <td class="fw-bold">{{ d.full_name }}</td>
+        <td>{{ d.cnic_number }}</td>
+        <td><span class="badge bg-dark">{{ d.license_number }}</span></td>
+        <td>{{ d.license_expiry_date }}</td>
+        <td>{{ d.experience_years }} yrs</td>
+        <td>{{ d.contact_number }}</td>
+        <td>
+          {% if d.status == 'ACTIVE' %}<span class="badge bg-success">Active</span>
+          {% else %}<span class="badge bg-danger">{{ d.get_status_display }}</span>{% endif %}
+        </td>
+        <td>
+          <a href="{% url 'drivers:edit' d.pk %}" class="btn btn-sm btn-outline-primary">Edit</a>
+          <form method="post" action="{% url 'drivers:delete' d.pk %}" class="d-inline" onsubmit="return confirm('Delete driver?');">
+            {% csrf_token %}<button class="btn btn-sm btn-outline-danger">Delete</button>
+          </form>
+        </td>
+      </tr>
+      {% empty %}
+      <tr><td colspan="8" class="text-center py-4 text-muted">No drivers registered.</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endblock %}

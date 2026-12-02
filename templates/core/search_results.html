@@ -1,0 +1,46 @@
+{% extends 'base.html' %}
+{% block title %}Search: {{ query }} | TAQIII MOVERS{% endblock %}
+{% block content %}
+<h4 class="fw-bold mb-3">Global Search Results for "{{ query }}"</h4>
+<div class="row g-4">
+  <div class="col-lg-6">
+    <div class="tqm-card p-3">
+      <h6 class="fw-bold">Matching Trips ({{ trips|length }})</h6>
+      <ul class="list-group list-group-flush small">
+        {% for t in trips %}
+        <li class="list-group-item px-0"><a href="{% url 'scheduling:detail' t.pk %}" class="fw-bold">{{ t.trip_code }}</a> — {{ t.route.name }} ({{ t.bus.registration_number }})</li>
+        {% empty %}<li class="list-group-item px-0 text-muted">No matching trips.</li>{% endfor %}
+      </ul>
+    </div>
+  </div>
+  <div class="col-lg-6">
+    <div class="tqm-card p-3">
+      <h6 class="fw-bold">Matching Buses ({{ buses|length }})</h6>
+      <ul class="list-group list-group-flush small">
+        {% for b in buses %}
+        <li class="list-group-item px-0"><a href="{% url 'fleet:detail' b.pk %}" class="fw-bold">{{ b.fleet_number }}</a> — {{ b.registration_number }} ({{ b.model_name }})</li>
+        {% empty %}<li class="list-group-item px-0 text-muted">No matching buses.</li>{% endfor %}
+      </ul>
+    </div>
+  </div>
+  <div class="col-lg-6">
+    <div class="tqm-card p-3">
+      <h6 class="fw-bold">Matching Drivers ({{ drivers|length }})</h6>
+      <ul class="list-group list-group-flush small">
+        {% for d in drivers %}
+        <li class="list-group-item px-0"><strong>{{ d.full_name }}</strong> — CNIC: {{ d.cnic_number }} | License: {{ d.license_number }}</li>
+        {% empty %}<li class="list-group-item px-0 text-muted">No matching drivers.</li>{% endfor %}
+      </ul>
+    </div>
+  </div>
+  <div class="col-lg-6">
+    <div class="tqm-card p-3">
+      <h6 class="fw-bold">Matching Routes & Terminals ({{ routes|length }} / {{ terminals|length }})</h6>
+      <ul class="list-group list-group-flush small">
+        {% for r in routes %}<li class="list-group-item px-0"><a href="{% url 'routes:detail' r.pk %}">{{ r.name }}</a></li>{% endfor %}
+        {% for term in terminals %}<li class="list-group-item px-0">{{ term.name }} ({{ term.city }})</li>{% endfor %}
+      </ul>
+    </div>
+  </div>
+</div>
+{% endblock %}

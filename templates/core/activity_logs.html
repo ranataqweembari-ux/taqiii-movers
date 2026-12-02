@@ -1,0 +1,24 @@
+{% extends 'base.html' %}
+{% block title %}Audit & Activity Logs | TAQIII MOVERS{% endblock %}
+{% block content %}
+<h4 class="fw-bold mb-4">System Audit & Activity Trail</h4>
+<div class="tqm-card p-3 table-responsive">
+  <table class="table table-hover align-middle mb-0 small">
+    <thead><tr><th>Timestamp</th><th>User</th><th>Action</th><th>Module</th><th>Record</th><th>Details</th></tr></thead>
+    <tbody>
+      {% for l in logs %}
+      <tr>
+        <td>{{ l.timestamp|date:"d M Y H:i:s" }}</td>
+        <td class="fw-bold">{{ l.user|default:"System" }}</td>
+        <td><span class="badge bg-dark">{{ l.get_action_display }}</span></td>
+        <td>{{ l.module }}</td>
+        <td>{{ l.object_repr }}</td>
+        <td class="text-muted">{{ l.details }}</td>
+      </tr>
+      {% empty %}
+      <tr><td colspan="6" class="text-center py-4 text-muted">No activity logs yet.</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endblock %}

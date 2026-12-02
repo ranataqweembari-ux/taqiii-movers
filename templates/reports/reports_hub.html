@@ -1,0 +1,82 @@
+{% extends 'base.html' %}
+{% block title %}Reports & Analytics | TAQIII MOVERS{% endblock %}
+{% block content %}
+<div class="d-flex flex-wrap justify-content-between align-items-center mb-4 gap-2">
+  <div>
+    <h4 class="fw-bold mb-0">{{ report_title }}</h4>
+    <p class="text-muted small mb-0">Generate and export official executive reports in PDF or Excel (.xlsx)</p>
+  </div>
+  <div class="d-flex gap-2">
+    <a href="{% url 'reports:export' %}?type={{ report_type }}&format=pdf" class="btn btn-navy btn-sm">
+      <i class="bi bi-file-earmark-pdf-fill me-1 text-warning"></i> Export PDF
+    </a>
+    <a href="{% url 'reports:export' %}?type={{ report_type }}&format=xlsx" class="btn btn-gold btn-sm">
+      <i class="bi bi-file-earmark-excel-fill me-1"></i> Export Excel
+    </a>
+  </div>
+</div>
+
+<!-- Report Filter Pills -->
+<div class="btn-group mb-4" role="group">
+  <a href="?type=all" class="btn btn-sm {% if report_type == 'all' %}btn-dark{% else %}btn-outline-dark{% endif %}">All Trips</a>
+  <a href="?type=daily" class="btn btn-sm {% if report_type == 'daily' %}btn-dark{% else %}btn-outline-dark{% endif %}">Daily Report</a>
+  <a href="?type=weekly" class="btn btn-sm {% if report_type == 'weekly' %}btn-dark{% else %}btn-outline-dark{% endif %}">Weekly Report</a>
+  <a href="?type=monthly" class="btn btn-sm {% if report_type == 'monthly' %}btn-dark{% else %}btn-outline-dark{% endif %}">Monthly Report</a>
+  <a href="?type=cancelled" class="btn btn-sm {% if report_type == 'cancelled' %}btn-dark{% else %}btn-outline-dark{% endif %}">Cancelled Trips</a>
+</div>
+
+<div class="tqm-card p-3 table-responsive mb-4">
+  <table class="table table-hover align-middle mb-0 small">
+    <thead><tr><th>Trip ID</th><th>Route</th><th>Bus Reg #</th><th>Company</th><th>Driver</th><th>Departure</th><th>Arrival</th><th>Status</th></tr></thead>
+    <tbody>
+      {% for t in trips %}
+      <tr>
+        <td class="fw-bold">{{ t.trip_code }}</td>
+        <td>{{ t.route.name }}</td>
+        <td>{{ t.bus.registration_number }}</td>
+        <td>{{ t.bus.company.name }}</td>
+        <td>{{ t.driver.full_name }}</td>
+        <td>{{ t.departure_datetime|date:"d M Y H:i" }}</td>
+        <td>{{ t.estimated_arrival_datetime|date:"d M Y H:i" }}</td>
+        <td><span class="badge bg-secondary">{{ t.get_status_display }}</span></td>
+      </tr>
+      {% empty %}
+      <tr><td colspan="8" class="text-center py-4 text-muted">No records in this report window.</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+
+<div class="row g-4">
+  <div class="col-md-4">
+    <div class="tqm-card p-3">
+      <h6 class="fw-bold mb-2">Bus Utilization</h6>
+      <ul class="list-group list-group-flush small">
+        {% for b in bus_utilization %}
+        <li class="list-group-item d-flex justify-content-between px-0"><span>{{ b.fleet_number }} ({{ b.registration_number }})</span><strong>{{ b.trip_count }} trips</strong></li>
+        {% endfor %}
+      </ul>
+    </div>
+  </div>
+  <div class="col-md-4">
+    <div class="tqm-card p-3">
+      <h6 class="fw-bold mb-2">Driver Assignments</h6>
+      <ul class="list-group list-group-flush small">
+        {% for d in driver_assignments %}
+        <li class="list-group-item d-flex justify-content-between px-0"><span>{{ d.full_name }}</span><strong>{{ d.trip_count }} trips</strong></li>
+        {% endfor %}
+      </ul>
+    </div>
+  </div>
+  <div class="col-md-4">
+    <div class="tqm-card p-3">
+      <h6 class="fw-bold mb-2">Route Performance</h6>
+      <ul class="list-group list-group-flush small">
+        {% for r in route_performance %}
+        <li class="list-group-item d-flex justify-content-between px-0"><span>{{ r.name }}</span><strong>{{ r.trip_count }} trips</strong></li>
+        {% endfor %}
+      </ul>
+    </div>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,15 @@
+{% extends 'base.html' %}
+{% block title %}Bus Company Form | TAQIII MOVERS{% endblock %}
+{% block content %}
+<div class="tqm-card p-4 mx-auto" style="max-width: 680px;">
+  <h5 class="fw-bold mb-3">Bus Operator / Company Details</h5>
+  <form method="post" enctype="multipart/form-data">
+    {% csrf_token %}
+    {{ form.as_p }}
+    <div class="d-flex gap-2">
+      <button type="submit" class="btn btn-navy">Save Company</button>
+      <a href="{% url 'companies:list' %}" class="btn btn-outline-secondary">Cancel</a>
+    </div>
+  </form>
+</div>
+{% endblock %}

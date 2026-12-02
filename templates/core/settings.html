@@ -1,0 +1,31 @@
+{% extends 'base.html' %}
+{% block title %}System Settings | TAQIII MOVERS{% endblock %}
+{% block content %}
+<div class="tqm-card p-4 mx-auto" style="max-width: 640px;">
+  <h5 class="fw-bold mb-3">Enterprise System Settings</h5>
+  <form method="post">
+    {% csrf_token %}
+    <div class="mb-3">
+      <label class="form-label small fw-semibold">Brand Display Name</label>
+      <input type="text" name="company_display_name" value="{{ setting.company_display_name }}" class="form-control">
+    </div>
+    <div class="mb-3">
+      <label class="form-label small fw-semibold">Dispatch Support Email</label>
+      <input type="email" name="support_email" value="{{ setting.support_email }}" class="form-control">
+    </div>
+    <div class="mb-3">
+      <label class="form-label small fw-semibold">Control Room Hotline</label>
+      <input type="text" name="support_phone" value="{{ setting.support_phone }}" class="form-control">
+    </div>
+    <div class="mb-3">
+      <label class="form-label small fw-semibold">Bus Turnaround Conflict Buffer (Minutes)</label>
+      <input type="number" name="turnaround_buffer_minutes" value="{{ setting.turnaround_buffer_minutes }}" class="form-control">
+    </div>
+    <div class="mb-4">
+      <label class="form-label small fw-semibold">Driver License Expiry Warning Threshold (Days)</label>
+      <input type="number" name="license_expiry_alert_days" value="{{ setting.license_expiry_alert_days }}" class="form-control">
+    </div>
+    <button type="submit" class="btn btn-navy">Save Settings</button>
+  </form>
+</div>
+{% endblock %}

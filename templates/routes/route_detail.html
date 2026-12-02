@@ -1,0 +1,56 @@
+{% extends 'base.html' %}
+{% block title %}{{ route.name }} Timeline | TAQIII MOVERS{% endblock %}
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+  <div>
+    <h4 class="fw-bold mb-0">{{ route.name }}</h4>
+    <p class="text-muted small mb-0">{{ route.total_distance_km }} km &bull; Est. {{ route.estimated_duration_minutes }} minutes</p>
+  </div>
+  <a href="{% url 'routes:list' %}" class="btn btn-outline-secondary btn-sm">All Routes</a>
+</div>
+
+<div class="row g-4">
+  <div class="col-lg-7">
+    <div class="tqm-card p-4">
+      <h6 class="fw-bold mb-4">Organized Route Stop Timeline</h6>
+      <div class="route-timeline">
+        <div class="timeline-node">
+          <span class="badge bg-success mb-1">ORIGIN (0 mins)</span>
+          <h6 class="fw-bold mb-0">{{ route.starting_terminal.name }} ({{ route.starting_city }})</h6>
+          <small class="text-muted">{{ route.starting_terminal.address }}</small>
+        </div>
+
+        {% for stop in route.stops.all %}
+        <div class="timeline-node d-flex justify-content-between align-items-start">
+          <div>
+            <span class="badge bg-warning text-dark mb-1">STOP #{{ stop.sequence }} (+{{ stop.offset_arrival_minutes }} mins | Halt: {{ stop.stop_duration_minutes }} mins)</span>
+            <h6 class="fw-bold mb-0">{{ stop.terminal.name }} ({{ stop.terminal.city }})</h6>
+            <small class="text-muted">{{ stop.terminal.address }}</small>
+          </div>
+          <form method="post" action="{% url 'routes:delete_stop' stop.id %}">
+            {% csrf_token %}<button class="btn btn-sm btn-outline-danger"><i class="bi bi-trash"></i></button>
+          </form>
+        </div>
+        {% endfor %}
+
+        <div class="timeline-node">
+          <span class="badge bg-dark text-warning mb-1">FINAL DESTINATION (+{{ route.estimated_duration_minutes }} mins)</span>
+          <h6 class="fw-bold mb-0">{{ route.destination_terminal.name }} ({{ route.destination_city }})</h6>
+          <small class="text-muted">{{ route.destination_terminal.address }}</small>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="col-lg-5">
+    <div class="tqm-card p-4">
+      <h6 class="fw-bold mb-3">Assign Intermediate Stop</h6>
+      <form method="post" action="{% url 'routes:add_stop' route.pk %}">
+        {% csrf_token %}
+        {{ stop_form.as_p }}
+        <button type="submit" class="btn btn-gold w-100">Add Stop to Timeline</button>
+      </form>
+    </div>
+  </div>
+</div>
+{% endblock %}
