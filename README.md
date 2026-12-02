@@ -820,7 +820,7 @@ Keep the existing project structure and database relationships consistent when a
 
 **Developed by: Rana Taqweem Bari**
 
-Software Engineering Student | Python Developer | Full Stack Developer
+Software Engineer | Python and Django Developer | Full Stack Developer
 
 GitHub: https://github.com/ranataqweembari-ux
 
